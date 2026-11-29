@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
-        run: swift --version && xcodebuild -version
+        run: swift --version && (xcodebuild -version || echo "Xcode not installed: Command Line Tools only (enough for this job)")
       - name: Alondra1Kit tests (Swift Testing)
         working-directory: Alondra1Kit
         run: swift test 2>&1 | tee kit-tests.log
