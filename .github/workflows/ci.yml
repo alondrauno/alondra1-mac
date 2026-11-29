@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: [self-hosted, macOS]
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
@@ -29,7 +29,7 @@ jobs:
         run: grep -E "Test run with|✘" kit-tests.log | tail -20 || true
 
   build-app:
-    runs-on: [self-hosted, macOS]
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Build Alondra1 Dev.app (release, ad-hoc signed, sandboxed)
@@ -45,7 +45,7 @@ jobs:
 
   screenshots-check:
     # The committed screenshots are generated locally (scripts/screenshots.sh); here the same script must still run.
-    runs-on: [self-hosted, macOS]
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Generate screenshots on the runner
@@ -56,7 +56,7 @@ jobs:
           path: docs/screenshots/macos
 
   docs-links:
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Check relative links in Markdown
@@ -66,7 +66,7 @@ jobs:
           fail: true
 
   secrets-scan:
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
