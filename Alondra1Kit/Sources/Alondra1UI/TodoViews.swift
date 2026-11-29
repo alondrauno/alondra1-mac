@@ -117,7 +117,7 @@ public struct TaskListView: View {
     func header(count: Int) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(model.title(of: source)).font(.system(size: compact ? 28 : 22, weight: .bold)).foregroundStyle(p.text)
+                Text(model.title(of: source)).appFont(compact ? 28 : 22, .bold).foregroundStyle(p.text)
                     .accessibilityAddTraits(.isHeader)
                 if source == .view(.myDay) { Text(Format.longDay(model.today)).font(.subheadline).foregroundStyle(p.muted) }
             }
@@ -269,7 +269,7 @@ public struct TaskDetailView: View {
             HStack(alignment: .top, spacing: 0) {
                 CheckCircle(checked: task.completed) { model.complete(task) }.offset(x: -10, y: -10)
                 TextField("Title", text: $draftTitle, axis: .vertical)
-                    .textFieldStyle(.plain).font(.system(size: 20, weight: .semibold)).foregroundStyle(p.text)
+                    .textFieldStyle(.plain).appFont(20, .semibold).foregroundStyle(p.text)
                     .onSubmit { commitTitle(task) }
                     .onChange(of: draftTitle) { _, v in if v.contains("\n") { draftTitle = v.replacingOccurrences(of: "\n", with: ""); commitTitle(task) } }
                     .accessibilityLabel("Task title")

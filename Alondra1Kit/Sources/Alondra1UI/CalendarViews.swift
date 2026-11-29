@@ -86,7 +86,7 @@ public struct CalendarView: View {
         let isToday = d == model.today, isSel = d == day
         return Button { selected = d } label: {
             VStack(spacing: 3) {
-                Text("\(d.day)").font(.system(size: 14, weight: isToday ? .bold : .regular))
+                Text("\(d.day)").appFont(14, isToday ? .bold : .regular)
                     .foregroundStyle(isSel ? (p.isDark ? Color(hex: 0x17151F) : .white) : inMonth ? p.text : p.muted.opacity(0.6))
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(isSel ? p.accent : isToday ? p.selected : .clear))

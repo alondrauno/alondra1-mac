@@ -93,7 +93,7 @@ struct MacShell: View {
         HStack(spacing: 6) {
             HStack(spacing: 8) {
                 BrandImages.logo.resizable().frame(width: 26, height: 26).accessibilityHidden(true)
-                Text("Alondra1").font(.system(size: 17, weight: .semibold)).foregroundStyle(p.text)
+                Text("Alondra1").appFont(17, .semibold).foregroundStyle(p.text)
                 Text("Dev").font(.caption).padding(.horizontal, 6).padding(.vertical, 2)
                     .background(Capsule().fill(p.selected)).foregroundStyle(p.accent)
                     .accessibilityLabel("Development version")
@@ -120,7 +120,7 @@ struct MacShell: View {
                 Image(systemName: m.symbol)
                 Text(m.rawValue)
             }
-            .font(.system(size: 13, weight: .medium))
+            .appFont(13, .medium)
             .padding(.horizontal, 14).frame(height: 36)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(active ? p.selected : p.panel.opacity(0.35)))
             .foregroundStyle(active ? p.accent : p.text)

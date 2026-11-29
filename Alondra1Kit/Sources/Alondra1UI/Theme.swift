@@ -176,3 +176,22 @@ public struct WorkspaceBackground: View {
         .ignoresSafeArea()
     }
 }
+
+/// Fixed design sizes that still follow Dynamic Type on iPhone (scaled relative to a text style); on the Mac, which has
+/// no Dynamic Type, the size stays as designed.
+public struct AppFont: ViewModifier {
+    @ScaledMetric var size: CGFloat
+    let weight: Font.Weight
+    public init(size: CGFloat, weight: Font.Weight, relativeTo style: Font.TextStyle) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        self.weight = weight
+    }
+    public func body(content: Content) -> some View { content.font(.system(size: size, weight: weight)) }
+}
+
+public extension View {
+    func appFont(_ size: CGFloat, _ weight: Font.Weight = .regular) -> some View {
+        let style: Font.TextStyle = size >= 26 ? .largeTitle : size >= 20 ? .title2 : size >= 16 ? .body : size >= 13 ? .subheadline : .caption
+        return modifier(AppFont(size: size, weight: weight, relativeTo: style))
+    }
+}

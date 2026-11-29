@@ -38,7 +38,7 @@ public struct CheckCircle: View {
         Button(action: action) {
             ZStack {
                 Circle().stroke(checked ? p.task : p.muted, lineWidth: 1.6).frame(width: 22, height: 22)
-                if checked { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(p.task) }
+                if checked { Image(systemName: "checkmark").appFont(11, .bold).foregroundStyle(p.task) }
             }
             .frame(width: Space.touch, height: Space.touch)
             .contentShape(Rectangle())
@@ -75,7 +75,7 @@ public struct TagChip: View {
             Circle().fill(p.tag(tag.color)).frame(width: 7, height: 7)
             Text("#" + tag.name).font(.caption).foregroundStyle(p.text)
             if let onRemove {
-                Button(action: onRemove) { Image(systemName: "xmark").font(.system(size: 9, weight: .bold)) }
+                Button(action: onRemove) { Image(systemName: "xmark").appFont(9, .bold) }
                     .buttonStyle(.plain).foregroundStyle(p.muted)
                     .accessibilityLabel("Remove tag \(tag.name)")
             }
@@ -101,7 +101,7 @@ public struct TaskRow: View {
             CheckCircle(checked: task.completed) { model.complete(task) }
             VStack(alignment: .leading, spacing: 3) {
                 Text(task.title)
-                    .font(.system(size: 16, weight: .medium))
+                    .appFont(16, .medium)
                     .strikethrough(task.completed)
                     .foregroundStyle(task.completed ? p.muted : p.text)
                     .lineLimit(2)
@@ -146,7 +146,7 @@ public struct TaskRow: View {
                 }
                 ForEach(tags.prefix(3)) { t in Text("#" + t.name).foregroundStyle(p.accent) }
             }
-            .font(.system(size: 13))
+            .appFont(13)
             .lineLimit(1)
         }
     }
@@ -191,7 +191,7 @@ public struct EmptyState: View {
     public init(symbol: String, title: String, message: String) { self.symbol = symbol; self.title = title; self.message = message }
     public var body: some View {
         VStack(spacing: Space.s) {
-            Image(systemName: symbol).font(.system(size: 34, weight: .light)).foregroundStyle(p.accent)
+            Image(systemName: symbol).appFont(34, .light).foregroundStyle(p.accent)
             Text(title).font(.headline).foregroundStyle(p.text)
             Text(message).font(.subheadline).foregroundStyle(p.muted).multilineTextAlignment(.center)
         }
@@ -206,7 +206,7 @@ public struct SectionHeader: View {
     let title: String
     public init(_ title: String) { self.title = title }
     public var body: some View {
-        Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(p.muted)
+        Text(title).appFont(13, .semibold).foregroundStyle(p.muted)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
@@ -292,7 +292,7 @@ public struct IconButton: View {
     public init(_ symbol: String, label: String, action: @escaping () -> Void) { self.symbol = symbol; self.label = label; self.action = action }
     public var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 16, weight: .regular)).foregroundStyle(p.text)
+            Image(systemName: symbol).appFont(16, .regular).foregroundStyle(p.text)
                 .frame(width: 36, height: 36).contentShape(Rectangle())
         }
         .buttonStyle(.plain)

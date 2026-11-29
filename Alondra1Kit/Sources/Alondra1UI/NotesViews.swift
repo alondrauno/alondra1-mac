@@ -137,7 +137,7 @@ public struct NotesList: View {
         let items = model.notes(in: scope, sort: sort, tag: tag, query: query)
         VStack(spacing: 0) {
             HStack {
-                Text(model.scopeTitle(scope)).font(.system(size: compact ? 28 : 22, weight: .bold)).foregroundStyle(p.text).accessibilityAddTraits(.isHeader)
+                Text(model.scopeTitle(scope)).appFont(compact ? 28 : 22, .bold).foregroundStyle(p.text).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Menu {
                     Picker("Sort", selection: $sort) { ForEach(NoteSort.allCases) { Text($0.rawValue).tag($0) } }
@@ -213,11 +213,11 @@ struct NoteRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     if note.pinned { Image(systemName: "pin.fill").font(.caption).foregroundStyle(p.accent).accessibilityLabel("Pinned") }
-                    Text(note.displayTitle).font(.system(size: 16, weight: .semibold)).foregroundStyle(p.text).lineLimit(1)
+                    Text(note.displayTitle).appFont(16, .semibold).foregroundStyle(p.text).lineLimit(1)
                     if note.favorite { Image(systemName: "star.fill").font(.caption).foregroundStyle(p.star).accessibilityLabel("Favorite") }
                 }
                 let preview = NoteRules.preview(note)
-                if !preview.isEmpty { Text(preview).font(.system(size: 14)).foregroundStyle(p.muted).lineLimit(2) }
+                if !preview.isEmpty { Text(preview).appFont(14).foregroundStyle(p.muted).lineLimit(2) }
                 HStack(spacing: 6) {
                     if let m = note.modifiedUtc { Text(relative(m)).font(.caption).foregroundStyle(p.muted) }
                     ForEach(model.tags(on: "note", note.id).prefix(3)) { t in Text("#" + t.name).font(.caption).foregroundStyle(p.accent) }
@@ -371,7 +371,7 @@ public struct NoteScreen: View {
                     .font(.caption).foregroundStyle(available ? p.accent : p.muted)
             }
             .buttonStyle(.plain).disabled(!available)
-            Button { model.workspace.unlink(noteId: note.id, type: link.type, id: link.id) } label: { Image(systemName: "xmark").font(.system(size: 9, weight: .bold)) }
+            Button { model.workspace.unlink(noteId: note.id, type: link.type, id: link.id) } label: { Image(systemName: "xmark").appFont(9, .bold) }
                 .buttonStyle(.plain).foregroundStyle(p.muted).accessibilityLabel("Remove link to \(title)")
         }
         .padding(.horizontal, 8).padding(.vertical, 4)

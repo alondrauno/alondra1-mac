@@ -14,9 +14,9 @@ public enum Fixtures {
     /// A few example tasks for the first-run welcome (SHELL-ONB-01).
     public static func examples(into ws: Workspace) {
         let today = ws.today
-        try? ws.addTask(title: "Try adding a task below", myDay: true)
-        try? ws.addTask(title: "Star something important", important: true)
-        try? ws.addTask(title: "Plan the week", due: today.adding(days: 1))
+        _ = try? ws.addTask(title: "Try adding a task below", myDay: true)
+        _ = try? ws.addTask(title: "Star something important", important: true)
+        _ = try? ws.addTask(title: "Plan the week", due: today.adding(days: 1))
     }
 
     public static func seed(_ ws: Workspace) {

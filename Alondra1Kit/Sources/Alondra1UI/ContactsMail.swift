@@ -163,7 +163,7 @@ public struct ContactsView: View {
     func list(_ shown: [ContactItem]) -> some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Contacts").font(.system(size: compact ? 28 : 22, weight: .bold)).foregroundStyle(p.text)
+                Text("Contacts").appFont(compact ? 28 : 22, .bold).foregroundStyle(p.text)
                 Spacer()
                 Text("\(shown.count)").foregroundStyle(p.muted)
                 IconButton("plus", label: "New contact") { isNew = true; editing = ContactItem(givenName: "", familyName: "") }
@@ -206,7 +206,7 @@ struct Avatar: View {
     var body: some View {
         Group {
             if let d = contact.imageData, let img = PlatformImage.from(d) { img.resizable().scaledToFill() }
-            else { Text(contact.initials.isEmpty ? "?" : contact.initials).font(.system(size: size * 0.4, weight: .semibold)).foregroundStyle(p.accent) }
+            else { Text(contact.initials.isEmpty ? "?" : contact.initials).appFont(size * 0.4, .semibold).foregroundStyle(p.accent) }
         }
         .frame(width: size, height: size).background(Circle().fill(p.selected)).clipShape(Circle())
         .accessibilityHidden(true)
