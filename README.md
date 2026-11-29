@@ -1,34 +1,51 @@
 <p align="center"><img src="docs/images/alondra1-logo-512.png" alt="Alondra1 logo" width="128"></p>
 
-# Alondra1 for Mac
+# Alondra1 for Mac (DEV)
 
 [![ci](https://github.com/alondrauno/alondra1-mac/actions/workflows/ci.yml/badge.svg)](https://github.com/alondrauno/alondra1-mac/actions/workflows/ci.yml)
 
-Planned macOS client. **Nothing is implemented yet, and the [backend specification](https://github.com/alondrauno/alondra1-backend/blob/main/docs/BACKEND_SPEC.md) does not define a macOS scope yet.** Until it does, the cross-client rules below apply, and the Windows app ([alondra1-windows](https://github.com/alondrauno/alondra1-windows)) is the reference for desktop behavior.
+Native macOS client of Alondra1 with the layout of the Windows app: To-do, Notes (the shared rich editor), Calendar,
+Contacts, Search, Tags, Settings and Plan for me, local first with optional Cloud Sync. **Development and test version
+only**: no production deployment, no App Store.
 
-## Scope
+![My Day](docs/screenshots/macos/dark/my-day.png)
 
-Not defined yet. Decide it (and record it as a decision in alondra1-backend) before starting: whether the Mac app is a tasks-and-settings client like Android and iOS, or a full desktop client with mail, calendar, and organizer like Windows.
+| | |
+| --- | --- |
+| ![Notes](docs/screenshots/macos/light/notes-editor-table-picture.png) | ![Calendar](docs/screenshots/macos/dark/calendar-month.png) |
 
-Details: [docs/CLIENT-REQUIREMENTS.md](docs/CLIENT-REQUIREMENTS.md).
+## Status
 
-## Getting started
+Implemented and tested: see [docs/FEATURE-MAP.md](docs/FEATURE-MAP.md) (parity with Windows and Android) and
+[docs/DELIVERY-NOTES.md](docs/DELIVERY-NOTES.md) (evidence, gaps and blockers). Mail, mail rules and provider accounts
+are not available on Apple yet (owner decision required).
 
-When the project is created, put the Xcode project or Swift package at the repository root here. Expected commands:
+## Quick start
 
 ```sh
-xcodebuild test -scheme Alondra1 -destination 'platform=macOS'
+swift build && swift run Alondra1Mac               # or: scripts/build-app.sh && open "build/Alondra1 Dev.app"
+ALONDRA1_FIXTURES=1 swift run Alondra1Mac          # try it on synthetic data
+cd Alondra1Kit && swift test                       # unit tests
 ```
 
-Cloud settings for development (API base URL and so on) go in a local `.env` copied from [.env.example](.env.example); never commit it or any credentials.
+Requirements: macOS 14+, Swift 6 toolchain (Command Line Tools are enough). Details: [docs/DEV-SETUP.md](docs/DEV-SETUP.md).
 
-## CI
+## Documentation
 
-The [`ci`](.github/workflows/ci.yml) workflow checks Markdown links and scans for secrets on every push and pull request. Its build job starts automatically once the project files exist (it is skipped until then).
+[Architecture](docs/ARCHITECTURE.md) · [Feature map](docs/FEATURE-MAP.md) · [UI design](docs/UI-DESIGN.md) ·
+[Development setup](docs/DEV-SETUP.md) · [Testing](docs/TESTING.md) · [Delivery notes](docs/DELIVERY-NOTES.md) ·
+[Screenshots](docs/SCREENSHOTS.md) · [Client requirements](docs/CLIENT-REQUIREMENTS.md)
+
+## Shared code
+
+`Alondra1Kit/` (core and shared SwiftUI) is the canonical copy and is mirrored unchanged into
+[alondra1-iphone](https://github.com/alondrauno/alondra1-iphone) (`scripts/sync-kit.sh`).
 
 ## Related repositories
 
-[alondra1-backend](https://github.com/alondrauno/alondra1-backend) (cloud API and contract) · [alondra1-windows](https://github.com/alondrauno/alondra1-windows) (reference client) · [alondra1-www](https://github.com/alondrauno/alondra1-www)
+[alondra1-iphone](https://github.com/alondrauno/alondra1-iphone) · [alondra1-windows](https://github.com/alondrauno/alondra1-windows) (reference client) ·
+[alondra1-android](https://github.com/alondrauno/alondra1-android) · [alondra1-backend](https://github.com/alondrauno/alondra1-backend) (API and contract) ·
+[alondra1-www](https://github.com/alondrauno/alondra1-www)
 
 ## License
 

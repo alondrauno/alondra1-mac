@@ -4,7 +4,16 @@ Requirements for Alondra1 for Mac, collected from the [backend specification](ht
 
 ## Status
 
-Not started.
+First DEV delivery 2026-11-29: see [FEATURE-MAP.md](FEATURE-MAP.md) and [DELIVERY-NOTES.md](DELIVERY-NOTES.md).
+
+## Platform choices
+
+| Concern | Choice |
+| --- | --- |
+| Local storage | SQLite (GRDB 7) with an outbox, one database per account partition |
+| Credentials | Keychain |
+| Background sync | While the app runs (macOS); no background agent |
+| Shared code | `Alondra1Kit` (also used by alondra1-iphone) |
 
 ## Shared rules
 
@@ -24,6 +33,8 @@ Rules every client follows:
 - **Sync protocol** ([ADR 0005](https://github.com/alondrauno/alondra1-backend/blob/main/docs/decisions/0005-sync-protocol.md)): outbox with patch composition, conflict queue, expired cursors, lost access. The reference implementation is [`internal/cloudsync/client`](https://github.com/alondrauno/alondra1-backend/tree/main/internal/cloudsync/client).
 - **Contract:** the `/v1` API in [openapi.yaml](https://github.com/alondrauno/alondra1-backend/blob/main/contract/openapi.yaml) and the task model in [todo-v1.schema.json](https://github.com/alondrauno/alondra1-backend/blob/main/contract/schemas/todo-v1.schema.json), with the [golden fixture](https://github.com/alondrauno/alondra1-backend/blob/main/contract/fixtures/todo-v1/full-document.json) every client must read and write unchanged.
 
-## Not in scope (until decided)
+## Scope update (2026-11-29)
 
-The mail, calendar, notes, and contacts integrations of the Windows app, and its provider accounts (Microsoft 365, Google, IMAP/POP3/SMTP).
+The Apple development specification extends the scope to Notes, Calendar (local Alondra1 events), Tags, Contacts and
+the module layout of the Windows app. Provider accounts (Microsoft 365, Google, IMAP/POP3/SMTP) and mail remain
+blocked on owner decisions listed in [DELIVERY-NOTES.md](DELIVERY-NOTES.md#blockers-and-owner-decisions).
