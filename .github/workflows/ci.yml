@@ -39,7 +39,7 @@ jobs:
         run: |
           codesign --display --entitlements - "build/Alondra1 Dev.app" | grep -q app-sandbox
           scripts/check-environment.sh "build/Alondra1 Dev.app"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-dev-build
           path: build/Alondra1-Dev-macOS.zip
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Generate screenshots on the runner
         run: scripts/screenshots.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-screenshots-ci
           path: docs/screenshots/macos
