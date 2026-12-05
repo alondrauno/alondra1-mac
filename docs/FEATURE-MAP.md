@@ -17,15 +17,16 @@ screenshots (Mac: generated locally; iPhone: generated in CI). Code paths are re
 
 | ID | Feature | Reference | Apple implementation | Tests | Mac | iPhone |
 | --- | --- | --- | --- | --- | --- | --- |
-| SHELL-NAV-01 | iPhone: My Day, Planned, Lists, Notes tabs; calendar is Planned's Calendar view | Android `AppNavigation.kt` | iPhone `App/PhoneRoot.swift` | UI-i `testFourTabsAndModuleSwitcher`, S | n/a | Done |
-| SHELL-NAV-02 | Mac: header with rounded module tabs (Mail, Calendar, To-do, Notes, Contacts), sidebar · content · details panels, resizable | Windows `MainWindow.xaml`, UI-DESIGN | Mac `Sources/HeyGendaMac/MacShell.swift` (HSplitView) | S | Done | n/a |
+| SHELL-NAV-01 | iPhone: My Day, Planned, Lists tabs (no standalone Notes or Mail: Todo-first desktop spec §8); calendar is Planned's Calendar view | Android `AppNavigation.kt` | iPhone `App/PhoneRoot.swift` | UI-i `testTodoTabsAndModuleSwitcherWithoutNotesOrMail`, `testANoteIsNeverOpenedOrFound`, S | n/a | Done |
+| SHELL-NAV-02 | Mac: header with rounded module tabs (To-do, Calendar, Contacts, plus Notes and Mail when turned on), sidebar · content · details panels, resizable | Windows `MainWindow.xaml`, UI-DESIGN | Mac `Sources/HeyGendaMac/MacShell.swift` (HSplitView) | S | Done | n/a |
 | SHELL-NAV-03 | Deep links `alondra1://task|note|event/{id}` | Android | `App.swift` / `HeyGendaApp.swift` (`AppDelegate.open`) | manual | Done | Done |
 | SHELL-MOD-01 | iPhone module switcher for Mail, Calendar, Contacts (accessible menu) | spec | `PhoneRoot.toolbar` | UI-i | n/a | Done |
 | SHELL-KEY-01 | Menu bar commands and shortcuts (⌘N task, ⇧⌘N note, ⌘1–5 modules, ⌘E search, ⌘R sync, ⌘↩ complete, Delete) | Windows shortcuts | `AppCommands` | manual | Done | n/a |
 | SHELL-DND-01 | Drag a task onto a list in the sidebar | Windows | `TodoModule.listRow` (`dropDestination`) | manual | Done | n/a |
 | SHELL-CTX-01 | Context menus on tasks, lists, notes, events | Windows | `TaskMenu`, `ListContextMenu`, `NoteMenu` | manual | Done | Done (long-press) |
-| SHELL-ONB-01 | First run: welcome, start with examples or empty | Android `WelcomeScreen` | `HeyGendaUI/Fixtures.swift` (`WelcomeView`) | manual | Done | Done |
-| SHELL-SRCH-01 | One search across tasks, notes (full text), events, #tags; module-scoped on Mac | Android `SearchRepository`, Windows | `Workspace.search` (SQLite FTS5), `SearchView` | K, UI-i `testSearchFindsTasksAndNotes`, S | Done | Done |
+| SHELL-ONB-01 | First run: welcome, start with examples or empty; on the Mac also choose Notes and Mail (both off by default) | Android `WelcomeScreen`, Todo-first desktop spec §5 | `HeyGendaUI/Fixtures.swift` (`WelcomeView`) | manual | Done | Done |
+| SHELL-FEAT-01 | Mac optional modules: To-do always on; Notes and Mail off until chosen; Settings → Features; an existing install with notes keeps Notes; a damaged saved choice falls back to To-do only and says so; a turned-off module shows no tab, menu command, search results, links or picture downloads | Todo-first desktop spec §4–§7 | `HeyGendaKit/Core/Features.swift`, `AppModel.setModule`, `FeaturesSettings`, `MacShell` | K `FeatureTests`, S `todo-only-my-day`, `settings-features` | Done | n/a (no Features page: spec §8) |
+| SHELL-SRCH-01 | One search across tasks, notes (full text, only while Notes is on: Mac), events, #tags; module-scoped on Mac | Android `SearchRepository`, Windows | `Workspace.search` (SQLite FTS5), `SearchView` | K, UI-i `testSearchFindsTasks`, S | Done | Done |
 | SHELL-UNDO-01 | Undo for complete, delete, trash | Android | `AppModel.offerUndo`, `UndoBar` | UI-i `testQuickAddCompleteAndUndo` | Done | Done |
 | SHELL-WIN-01 | Native window controls, multiple monitors, resizable panels | Windows | AppKit window, `WindowConfigurator` | manual | Done | n/a |
 
@@ -52,21 +53,24 @@ screenshots (Mac: generated locally; iPhone: generated in CI). Code paths are re
 
 ## Notes
 
+Standalone Notes are an optional module of the Mac app (off until chosen; Settings → Features) and are not shown on the
+iPhone (Todo-first desktop spec). The rows below describe the Mac.
+
 | ID | Feature | Reference | Apple implementation | Tests | Mac | iPhone |
 | --- | --- | --- | --- | --- | --- | --- |
-| NOTE-EDIT-01 | Same rich editor as Windows and Android (shared Tiptap bundle): headings, font size and color, lists, checklists, tables, pictures, links, find | backend `contract/notes-editor` | `NoteEditor.swift` (WKWebView, host bridge, private schemes) | UI-i `testNotesEditorLoadsRichNote`, S | Done | Done |
-| NOTE-EDIT-08 | Unknown content kept; newer schema read-only | note-document-v1 | `NoteDocument.isReadOnly`, JSON store | K, E2E (unknown node round trip) | Done | Done |
-| NOTE-ORG-02…10 | All notes, Favorites, folders, Archive, Trash with counts; favorite, pin, archive, move; folders new/rename/delete (notes kept); Trash 30 days, empty (asks); sort; previews and thumbnails | Android | `NotesViews.swift`, `Workspace` notes | K, S | Done | Done |
+| NOTE-EDIT-01 | Same rich editor as Windows and Android (shared Tiptap bundle): headings, font size and color, lists, checklists, tables, pictures, links, find | backend `contract/notes-editor` | `NoteEditor.swift` (WKWebView, host bridge, private schemes) | S | Done | n/a |
+| NOTE-EDIT-08 | Unknown content kept; newer schema read-only | note-document-v1 | `NoteDocument.isReadOnly`, JSON store | K, E2E (unknown node round trip) | Done | n/a |
+| NOTE-ORG-02…10 | All notes, Favorites, folders, Archive, Trash with counts; favorite, pin, archive, move; folders new/rename/delete (notes kept); Trash 30 days, empty (asks); sort; previews and thumbnails | Android | `NotesViews.swift`, `Workspace` notes | K, S | Done | n/a |
 | NOTE-ORG-07 | Nested folders UI | Windows | parent ids kept, flat UI | — | Gap | Gap |
-| NOTE-PIC-01/02/05 | Pictures from the picker (photo picker on iPhone, file picker on Mac) or paste; PNG/JPEG/GIF/WebP checked from bytes; 20 MB each | Android | `Workspace.storePicture`, `EditorController` | K | Done | Done |
+| NOTE-PIC-01/02/05 | Pictures from the picker (photo picker on iPhone, file picker on Mac) or paste; PNG/JPEG/GIF/WebP checked from bytes; 20 MB each | Android | `Workspace.storePicture`, `EditorController` | K | Done | n/a |
 | NOTE-PIC-06 | Loading pasted web pictures | Windows | refused with a message (no outgoing requests from notes) | — | Gap | Gap |
-| NOTE-SAVE-01/02/04 | Autosave after typing stops; save on leave/background; 2 MB limit | Android | `EditorController.flush`, `saveFromEditor` | manual | Done | Done |
-| NOTE-SRCH-01 | Full-text search | Android FTS4 | FTS5 `search` table | K | Done | Done |
-| NOTE-LINK-01/02/04 | Link a task or event; chips open it; meeting notes from an event | Android | `LinkPicker`, `NoteScreen.linkChip`, `Workspace.meetingNote` | K `meetingNotesTemplate` | Done | Done |
-| NOTE-LIST-03 | Checklist item → task, linked | Android | `checklistToTask` bridge message | manual | Done | Done |
-| NOTE-SHARE-02 | Share a note as text | Android | `NoteMenu` ShareLink | manual | Done | Done |
+| NOTE-SAVE-01/02/04 | Autosave after typing stops; save on leave/background; 2 MB limit | Android | `EditorController.flush`, `saveFromEditor` | manual | Done | n/a |
+| NOTE-SRCH-01 | Full-text search | Android FTS4 | FTS5 `search` table | K | Done | n/a |
+| NOTE-LINK-01/02/04 | Link a task or event; chips open it; meeting notes from an event | Android | `LinkPicker`, `NoteScreen.linkChip`, `Workspace.meetingNote` | K `meetingNotesTemplate` | Done | n/a |
+| NOTE-LIST-03 | Checklist item → task, linked | Android | `checklistToTask` bridge message | manual | Done | n/a |
+| NOTE-SHARE-02 | Share a note as text | Android | `NoteMenu` ShareLink | manual | Done | n/a |
 | NOTE-SHARE-01 | Share text/pictures from other apps into a new note | Android | needs a Share extension target | — | n/a | Gap |
-| NOTE-SYNC-01…05 | Notes, folders, pictures sync; conflict keeps both; banner and Compare; keep either, combine, keep both | Android `NoteMerge` | `SyncEngine.keepBoth`, `NoteMerge`, `NoteConflictView` | K `conflictKeepsBothVersionsAndReportsAnIssue`, `mergeKeepsEveryLine`, E2E | Done | Done |
+| NOTE-SYNC-01…05 | Notes, folders, pictures sync; conflict keeps both; banner and Compare; keep either, combine, keep both | Android `NoteMerge` | `SyncEngine.keepBoth`, `NoteMerge`, `NoteConflictView` | K `conflictKeepsBothVersionsAndReportsAnIssue`, `mergeKeepsEveryLine`, E2E | Done | Data synced, not shown |
 
 ## Calendar
 

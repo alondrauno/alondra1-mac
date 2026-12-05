@@ -14,10 +14,11 @@ public struct SearchView: View {
     }
 
     public var body: some View {
-        let hits = model.workspace.search(query).filter { scope == nil || $0.kind == scope }
+        // Notes that are not shown (Notes off on the Mac, or iOS) are not searched either.
+        let hits = model.workspace.search(query).filter { (scope == nil || $0.kind == scope) && ($0.kind != .note || model.notesOn) }
         List {
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
-                Text("Search tasks, notes, events and #tags.").foregroundStyle(p.muted).listRowBackground(Color.clear)
+                Text(model.notesOn ? "Search tasks, notes, events and #tags." : "Search tasks, events and #tags.").foregroundStyle(p.muted).listRowBackground(Color.clear)
             } else if hits.isEmpty {
                 Text("No matches for “\(query)”").foregroundStyle(p.muted).listRowBackground(Color.clear)
             }

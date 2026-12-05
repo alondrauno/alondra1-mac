@@ -4,8 +4,9 @@
 
 [![ci](https://github.com/alondrauno/heygenda-macos/actions/workflows/ci.yml/badge.svg)](https://github.com/alondrauno/heygenda-macos/actions/workflows/ci.yml)
 
-Native macOS client of Hey Genda with the layout of the Windows app: To-do, Notes (the shared rich editor), Calendar,
-Contacts, Search, Tags, Settings and Plan for me, local first with optional Cloud Sync. **Development and test version
+Native macOS client of Hey Genda with the layout of the Windows app: To-do, Calendar, Contacts, Search, Tags,
+Settings and Plan for me, local first with optional Cloud Sync. Notes (the shared rich editor) and Mail are optional
+modules: off on a new install, chosen on the welcome screen or in Settings → Features. **Development and test version
 only**: no production deployment, no App Store.
 
 ![My Day](docs/screenshots/macos/dark/my-day.png)

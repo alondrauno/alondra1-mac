@@ -131,7 +131,7 @@ public struct CalendarView: View {
         ForEach(events) { e in
             Button { editing = e } label: { eventRow(e) }.buttonStyle(.plain)
                 .contextMenu {
-                    Button("Meeting notes") { if let n = model.workspace.meetingNote(for: e.id) { model.route = .note(n.id) } }
+                    if model.notesOn { Button("Meeting notes") { if let n = model.workspace.meetingNote(for: e.id) { model.route = .note(n.id) } } }
                     Button("Delete event", role: .destructive) { model.delete(e) }
                 }
         }
@@ -277,7 +277,7 @@ public struct EventEditor: View {
                             Spacer()
                             Button("Tags") { showTags = true }
                         }
-                        Button { if let n = model.workspace.meetingNote(for: event.id) { dismiss(); model.route = .note(n.id) } } label: { Label("Meeting notes", systemImage: "note.text") }
+                        if model.notesOn { Button { if let n = model.workspace.meetingNote(for: event.id) { dismiss(); model.route = .note(n.id) } } label: { Label("Meeting notes", systemImage: "note.text") } }
                         Button(role: .destructive) { model.delete(event); dismiss() } label: { Label("Delete event", systemImage: "trash") }
                     }
                 }

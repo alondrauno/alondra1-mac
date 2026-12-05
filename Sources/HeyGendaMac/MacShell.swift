@@ -2,10 +2,23 @@ import HeyGendaKit
 import HeyGendaUI
 import SwiftUI
 
-/// Workspaces in the header, like the Windows app (Chat is not part of the Apple clients).
+/// Workspaces in the header, like the Windows app (Chat is not part of the Apple clients). To-do comes first and is
+/// always there; Mail and Notes are optional modules (Todo-first desktop spec), shown only while on. Calendar (the app's
+/// own events) and Contacts (the Mac's Contacts) are not part of Mail on the Mac and stay as they were.
 enum Module: String, CaseIterable, Identifiable {
-    case mail = "Mail", calendar = "Calendar", todo = "To-do", notes = "Notes", contacts = "Contacts"
+    case todo = "To-do", mail = "Mail", calendar = "Calendar", notes = "Notes", contacts = "Contacts"
     var id: String { rawValue }
+
+    /// The workspaces this macOS user has, in header order.
+    @MainActor static func visible(_ model: AppModel) -> [Module] {
+        allCases.filter { m in
+            switch m {
+            case .mail: return model.mailOn
+            case .notes: return model.notesOn
+            default: return true
+            }
+        }
+    }
     var symbol: String {
         switch self {
         case .mail: return "envelope"
@@ -15,14 +28,10 @@ enum Module: String, CaseIterable, Identifiable {
         case .contacts: return "person.crop.circle"
         }
     }
-    var shortcut: KeyEquivalent {
-        switch self {
-        case .mail: return "1"
-        case .calendar: return "2"
-        case .todo: return "3"
-        case .notes: return "4"
-        case .contacts: return "5"
-        }
+    /// ⌘1… by position among the visible workspaces (a module that is off has no shortcut).
+    @MainActor func shortcut(_ model: AppModel) -> KeyEquivalent {
+        let index = Module.visible(model).firstIndex(of: self) ?? 0
+        return KeyEquivalent(Character(String(index + 1)))
     }
 }
 
@@ -64,9 +73,11 @@ struct MacShell: View {
         .onAppear { model.systemIsDark = scheme == .dark }
         .onChange(of: scheme) { _, s in model.systemIsDark = s == .dark }
         .onChange(of: model.route) { _, route in open(route) }
+        // A module turned off in Settings → Features: its workspace closes and To-do opens.
+        .onChange(of: model.features) { _, _ in if !Module.visible(model).contains(shell.module) { shell.module = .todo } }
         .onChange(of: shell.focusSearch) { _, v in if v { searchFocused = true; shell.focusSearch = false } }
         .sheet(isPresented: Binding(get: { shell.showPlan }, set: { shell.showPlan = $0 })) { PlanForMeView().environment(model).environment(\.palette, p) }
-        .sheet(isPresented: Binding(get: { !model.onboarded }, set: { _ in })) { WelcomeView().environment(model).environment(\.palette, p).frame(width: 560, height: 520) }
+        .sheet(isPresented: Binding(get: { !model.onboarded }, set: { _ in })) { WelcomeView().environment(model).environment(\.palette, p).frame(width: 560, height: 600) }
     }
 
     func open(_ route: Route?) {
@@ -78,6 +89,8 @@ struct MacShell: View {
             shell.taskSelection = id
             model.route = nil
         case .note(let id):
+            // A link, notification or search result never turns Notes on (LIFE-02).
+            guard model.notesOn else { model.route = nil; model.show("Turn on Notes in Settings → Features to open notes."); return }
             shell.module = .notes
             shell.notesScope = model.note(id)?.trashedUtc != nil ? .trash : .all
             shell.noteSelection = id
@@ -99,7 +112,7 @@ struct MacShell: View {
                     .accessibilityLabel("Development version")
             }
             .padding(.trailing, 10)
-            ForEach(Module.allCases) { m in moduleTab(m, p) }
+            ForEach(Module.visible(model)) { m in moduleTab(m, p) }
             Spacer(minLength: 12)
             searchBox(p)
             SyncBadge().padding(.horizontal, 6)
@@ -129,7 +142,7 @@ struct MacShell: View {
         .buttonStyle(.plain)
         .accessibilityLabel(m.rawValue)
         .accessibilityAddTraits(active ? .isSelected : [])
-        .help("\(m.rawValue) (⌘\(String(m.shortcut.character)))")
+        .help("\(m.rawValue) (⌘\(String(m.shortcut(model).character)))")
     }
 
     func searchBox(_ p: Palette) -> some View {
@@ -188,7 +201,7 @@ struct MacShell: View {
         if let page = shell.settingsPage {
             Panel { SettingsView(compact: false, page: page) }
         } else {
-        switch shell.module {
+        switch Module.visible(model).contains(shell.module) ? shell.module : .todo {
         case .todo: TodoModule()
         case .notes: NotesModule()
         case .calendar: Panel { CalendarView(compact: false) { id in model.route = .task(id) } }

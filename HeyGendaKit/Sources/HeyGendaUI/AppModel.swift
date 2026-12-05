@@ -70,6 +70,17 @@ public final class AppModel {
     public var lockScreenPrivacy: Bool { didSet { prefs.set(lockScreenPrivacy, forKey: "lockScreenPrivacy"); notifier.privacy = lockScreenPrivacy } }
     public var onboarded: Bool { didSet { prefs.set(onboarded, forKey: "onboarded") } }
     public var sortByView: [String: TaskSort] = [:]
+
+    // Optional modules (Todo-first desktop spec): Mail and Notes on the Mac, chosen per macOS user; none on iOS.
+    /// The Mac has optional modules; iOS has To-do only (no standalone Notes or Mail, no Features page).
+    public let optionalModulesSupported: Bool
+    public private(set) var features: FeatureState
+    /// Standalone Notes are shown and active.
+    public var notesOn: Bool { optionalModulesSupported && features.notes }
+    /// The Mail module is shown (on Apple it is the "not available yet" page: there is no mail client there).
+    public var mailOn: Bool { optionalModulesSupported && features.mail }
+    /// A new Mac installation that has not chosen yet: the first-run setup asks (Choose your features).
+    public var featureChoicePending: Bool { optionalModulesSupported && features.origin == .default && !onboarded }
     public var statusFilter: StatusFilter = .open
 
     public let environment: BuildEnvironment
@@ -85,8 +96,9 @@ public final class AppModel {
     private var reloadScheduled = false
 
     /// `root` holds the partitions; `now` and `zone` are fixed for screenshots and UI tests.
+    /// `features`: the modules for this run only, never saved (screenshots and UI tests); nil uses the saved choice.
     public init(root: URL, environment: BuildEnvironment, secrets: SecretStore, prefs: UserDefaults = .standard,
-                now: (() -> Date)? = nil, zone: TimeZone = .current) {
+                now: (() -> Date)? = nil, zone: TimeZone = .current, features session: FeatureState? = nil) {
         self.environment = environment
         self.prefs = prefs
         self.secrets = secrets
@@ -101,6 +113,16 @@ public final class AppModel {
         notifier.privacy = prefs.object(forKey: "lockScreenPrivacy") as? Bool ?? true
         let store = (try? Store(directory: partitions.directory(partitions.active.name))) ?? (try! Store(directory: nil))
         let ws = Workspace(store: store, reminders: notifier, now: now ?? Date.init, zone: zone)
+        // Decided before any view or sync runs. An earlier installation (onboarded) keeps Notes if it has notes.
+        optionalModulesSupported = environment.platform == "macos"
+        if !optionalModulesSupported {
+            features = .todoOnly(.session)
+        } else if let session {
+            features = session
+        } else {
+            features = FeatureBootstrap.resolve(store: FeatureStore(prefs: prefs), existingInstall: prefs.bool(forKey: "onboarded"),
+                                                noteCount: { ws.notes().count })
+        }
         let client = APIClient(baseURLs: environment.fixedAPI.map { [$0] } ?? [], secrets: secrets, platform: environment.platform)
         workspace = ws
         api = client
@@ -196,6 +218,26 @@ public final class AppModel {
         offerUndo("Event deleted") { [weak self] in self?.workspace.restore(.event, json) }
     }
 
+    /// Turns an optional module on or off for this macOS user, at once (no restart). Off hides it and stops its work
+    /// (Notes: no picture downloads); nothing is deleted, and on again brings everything back.
+    public func setModule(_ module: OptionalModule, on: Bool) {
+        guard optionalModulesSupported, features.isOn(module) != on || features.origin == .recovered else { return }
+        features = features.with(module, on, origin: features.origin == .session ? .session : .settings)
+        if features.origin != .session { FeatureStore(prefs: prefs).save(features) }
+        if case .note = route, !notesOn { route = nil }
+        let active = notesOn
+        Task { await sync.setNotesActive(active) }
+    }
+
+    /// The first-run setup's choice (Choose your features). Never called again once chosen.
+    public func chooseFeatures(mail: Bool, notes: Bool) {
+        guard optionalModulesSupported else { return }
+        features = FeatureState(mail: mail, notes: notes, origin: .setup)
+        FeatureStore(prefs: prefs).save(features)
+        let active = notesOn
+        Task { await sync.setNotesActive(active) }
+    }
+
     public func list(_ id: String) -> TaskList? { lists.first { $0.id == id } }
     public func task(_ id: String) -> TodoTask? { tasks.first { $0.id == id } }
     public func note(_ id: String) -> Note? { notes.first { $0.id == id } }
@@ -219,6 +261,7 @@ public final class AppModel {
         await sync.setStatusHandler { status in
             Task { @MainActor [weak self] in self?.syncStatus = status; self?.reload() }
         }
+        await sync.setNotesActive(notesOn)
         if api.signedIn { scheduleSync(delay: 0.5) }
     }
 
@@ -311,7 +354,8 @@ public final class AppModel {
         let ws = Workspace(store: store, reminders: notifier, now: workspace.now, zone: workspace.zone)
         workspace = ws
         sync = SyncEngine(workspace: ws, api: api)
-        Task { await sync.setStatusHandler { status in Task { @MainActor [weak self] in self?.syncStatus = status; self?.reload() } } }
+        let notesActive = notesOn
+        Task { await sync.setStatusHandler { status in Task { @MainActor [weak self] in self?.syncStatus = status; self?.reload() } }; await sync.setNotesActive(notesActive) }
         ws.ensureDefaultList()
         observe()
         reload()

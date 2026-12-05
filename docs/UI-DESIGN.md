@@ -36,15 +36,16 @@ panels and switchable in Settings → Appearance.
 
 ## Mac (follows Windows)
 
-- **Header (56 pt):** native window controls, logo + "Hey Genda" + Dev badge, rounded module tabs (Mail, Calendar,
-  To-do, Notes, Contacts; 36 pt high, 16 pt radius, selected = `selected` fill and `accent` text; no Chat), module search
+- **Header (56 pt):** native window controls, logo + "Hey Genda" + Dev badge, rounded module tabs (To-do, Calendar,
+  Contacts, then Notes and Mail when turned on in Settings → Features; 36 pt high, 16 pt radius, selected = `selected` fill and `accent` text; no Chat), module search
   box (14 pt radius), sync dot with label, Plan for me, Settings.
 - **Content:** 10 pt outer inset, 8 pt gaps; panels with 16 pt radius. To-do: lists sidebar · task list · details;
   Notes: views/folders · notes · editor; all resizable (`HSplitView`) with minimum widths. Calendar: month grid + day
   panel or agenda. Contacts: list · details.
 - **Keyboard:** menu bar commands with shortcuts (see FEATURE-MAP SHELL-KEY-01), Esc clears search, Delete deletes the
   selected task. Context menus everywhere a Windows right-click exists; drag tasks onto lists.
-- **Settings** is a native Settings window (⌘,) with a sidebar of pages.
+- **Settings** is a native Settings window (⌘,) with a sidebar of pages. Features (Mac only) turns Notes and Mail on or off;
+  the first-run welcome asks the same question, with both off by default.
 
 ## iPhone (follows Android)
 

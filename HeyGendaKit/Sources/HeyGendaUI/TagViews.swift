@@ -124,7 +124,7 @@ struct TagItemsView: View {
                 ForEach(links) { l in
                     switch l.objectType {
                     case "task": if let t = model.task(l.objectRef) { Button { model.route = .task(t.id); dismiss() } label: { Label(t.title, systemImage: "checklist") } }
-                    case "note": if let n = model.note(l.objectRef) { Button { model.route = .note(n.id); dismiss() } label: { Label(n.displayTitle, systemImage: "note.text") } }
+                    case "note": if model.notesOn, let n = model.note(l.objectRef) { Button { model.route = .note(n.id); dismiss() } label: { Label(n.displayTitle, systemImage: "note.text") } }
                     case "event": if let e = model.event(l.objectRef) { Button { model.route = .event(e.id); dismiss() } label: { Label(e.title, systemImage: "calendar") } }
                     case "mail": Label("A message in the Windows app", systemImage: "envelope").foregroundStyle(p.muted)
                     default: EmptyView()

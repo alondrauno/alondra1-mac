@@ -15,6 +15,8 @@ struct LaunchOptions {
     let screenshot: URL?
     let size: CGSize
     let settingsPage: SettingsPage?
+    /// HEYGENDA_FEATURES=todo|mail|notes (comma separated): the modules of a fixtures run. Fixtures show all by default.
+    let features: FeatureState?
 
     /// Read from the environment (HEYGENDA_*), never from arguments: AppKit opens bare arguments as documents.
     static let current: LaunchOptions = {
@@ -24,7 +26,8 @@ struct LaunchOptions {
                              module: env["HEYGENDA_MODULE"].flatMap { m in Module.allCases.first { $0.rawValue.lowercased().hasPrefix(m.lowercased()) } },
                              select: env["HEYGENDA_SELECT"], screenshot: env["HEYGENDA_SCREENSHOT"].map { URL(fileURLWithPath: $0) },
                              size: size ?? CGSize(width: 1440, height: 900),
-                             settingsPage: env["HEYGENDA_SETTINGS"].flatMap { s in SettingsPage.allCases.first { $0.rawValue.lowercased().hasPrefix(s.lowercased()) } })
+                             settingsPage: env["HEYGENDA_SETTINGS"].flatMap { s in SettingsPage.allCases.first { $0.rawValue.lowercased().hasPrefix(s.lowercased()) } },
+                             features: env["HEYGENDA_FEATURES"].flatMap { FeatureFile.parseModuleList($0, origin: .session) })
     }()
 }
 
@@ -77,7 +80,8 @@ struct HeyGendaMacApp: App {
             prefs.set(true, forKey: "onboarded")
             prefs.set(2, forKey: "firstWeekday")
             prefs.set(true, forKey: "use24h")
-            model = AppModel(root: root, environment: .current(platform: "macos"), secrets: MemorySecrets(), prefs: prefs, now: { Fixtures.now }, zone: Fixtures.zone)
+            model = AppModel(root: root, environment: .current(platform: "macos"), secrets: MemorySecrets(), prefs: prefs, now: { Fixtures.now }, zone: Fixtures.zone,
+                             features: options.features ?? FeatureState(mail: true, notes: true, origin: .session))
             Fixtures.seed(model.workspace)
             model.reload()
             contacts = FixtureContacts(Fixtures.contacts)
@@ -136,7 +140,9 @@ struct AppCommands: Commands {
                 shell.module = .todo
                 if let t = model.addTask("New task", in: shell.source) { shell.taskSelection = t.id }
             }.keyboardShortcut("n")
-            Button("New Note") { shell.module = .notes; shell.noteSelection = model.workspace.addNote().id }.keyboardShortcut("n", modifiers: [.command, .shift])
+            if model.notesOn {
+                Button("New Note") { shell.module = .notes; shell.noteSelection = model.workspace.addNote().id }.keyboardShortcut("n", modifiers: [.command, .shift])
+            }
             Button("New List") { model.attempt { let l = try model.workspace.addList(name: "Untitled list"); shell.module = .todo; shell.source = .list(l.id) } }
                 .keyboardShortcut("l", modifiers: [.command, .shift])
             Button("Plan for Me…") { shell.showPlan = true }.keyboardShortcut("p", modifiers: [.command, .shift])
@@ -145,7 +151,7 @@ struct AppCommands: Commands {
             Button("Search") { shell.focusSearch = true }.keyboardShortcut("e")
         }
         CommandMenu("Go") {
-            ForEach(Module.allCases) { m in Button(m.rawValue) { shell.module = m }.keyboardShortcut(m.shortcut) }
+            ForEach(Module.visible(model)) { m in Button(m.rawValue) { shell.module = m }.keyboardShortcut(m.shortcut(model)) }
             Divider()
             Button("My Day") { shell.module = .todo; shell.source = .view(.myDay) }.keyboardShortcut("d", modifiers: [.command, .option])
             Button("Planned") { shell.module = .todo; shell.source = .view(.planned) }.keyboardShortcut("p", modifiers: [.command, .option])

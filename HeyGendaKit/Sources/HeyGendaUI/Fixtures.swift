@@ -167,21 +167,25 @@ import SwiftUI
 public struct WelcomeView: View {
     @Environment(\.palette) var p
     @Environment(AppModel.self) var model
+    // Choose your features (Mac first run, Todo-first desktop spec INST-03): both off until the user ticks them.
+    @State private var mail = false
+    @State private var notes = false
     public init() {}
     public var body: some View {
         VStack(spacing: Space.xl) {
             Spacer()
             BrandImages.logo.resizable().frame(width: 96, height: 96).accessibilityHidden(true)
             Text("Welcome to Hey Genda").font(.largeTitle.bold()).foregroundStyle(p.text).multilineTextAlignment(.center)
-            Text("Your tasks, notes and calendar in one calm place. Everything works on this device; the cloud is optional.")
+            Text("Your personal to-do app: tasks, lists and daily plans in one calm place. Everything works on this device; the cloud is optional.")
                 .foregroundStyle(p.muted).multilineTextAlignment(.center).frame(maxWidth: 420)
+            if model.featureChoicePending { featureChoice }
             Spacer()
             VStack(spacing: Space.m) {
-                Button { Fixtures.examples(into: model.workspace); model.onboarded = true } label: {
+                Button { start(); Fixtures.examples(into: model.workspace); model.onboarded = true } label: {
                     Text("Start with example tasks").frame(maxWidth: 360, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent).tint(p.brand)
-                Button { model.onboarded = true } label: { Text("Start empty").frame(maxWidth: 360, minHeight: 44) }
+                Button { start(); model.onboarded = true } label: { Text("Start empty").frame(maxWidth: 360, minHeight: 44) }
                     .buttonStyle(.bordered)
             }
             .padding(.bottom, Space.xxl)
@@ -189,5 +193,25 @@ public struct WelcomeView: View {
         .padding(Space.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(WorkspaceBackground(enabled: model.showBackground))
+    }
+
+    private func start() {
+        if model.featureChoicePending { model.chooseFeatures(mail: mail, notes: notes) }
+    }
+
+    var featureChoice: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Choose your features").font(.headline).foregroundStyle(p.text)
+            Text("Hey Genda is ready for your tasks. Add optional tools if you want to use more of Hey Genda on this computer. You can change these anytime in Settings.")
+                .font(.callout).foregroundStyle(p.muted)
+            Toggle(isOn: .constant(true)) { Text("To-do · Organize your tasks, lists and daily plans.") }
+                .disabled(true).accessibilityHint("Always included")
+            Toggle(isOn: $mail) { Text("Mail · Manage your email from Hey Genda.") }.accessibilityIdentifier("SetupMail")
+            Toggle(isOn: $notes) { Text("Notes · Create and organize standalone notes.") }.accessibilityIdentifier("SetupNotes")
+        }
+        #if os(macOS)
+        .toggleStyle(.checkbox)
+        #endif
+        .frame(maxWidth: 420, alignment: .leading)
     }
 }
