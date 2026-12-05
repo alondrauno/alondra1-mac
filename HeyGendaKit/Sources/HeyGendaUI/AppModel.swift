@@ -98,7 +98,7 @@ public final class AppModel {
     /// `root` holds the partitions; `now` and `zone` are fixed for screenshots and UI tests.
     /// `features`: the modules for this run only, never saved (screenshots and UI tests); nil uses the saved choice.
     public init(root: URL, environment: BuildEnvironment, secrets: SecretStore, prefs: UserDefaults = .standard,
-                now: (() -> Date)? = nil, zone: TimeZone = .current, features session: FeatureState? = nil) {
+                now: (() -> Date)? = nil, zone: TimeZone = .current, features sessionFeatures: FeatureState? = nil) {
         self.environment = environment
         self.prefs = prefs
         self.secrets = secrets
@@ -117,8 +117,8 @@ public final class AppModel {
         optionalModulesSupported = environment.platform == "macos"
         if !optionalModulesSupported {
             features = .todoOnly(.session)
-        } else if let session {
-            features = session
+        } else if let sessionFeatures {
+            features = sessionFeatures
         } else {
             features = FeatureBootstrap.resolve(store: FeatureStore(prefs: prefs), existingInstall: prefs.bool(forKey: "onboarded"),
                                                 noteCount: { ws.notes().count })
