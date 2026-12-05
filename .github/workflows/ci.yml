@@ -17,7 +17,7 @@ jobs:
   test:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Toolchain
         run: |
           swift --version && (xcodebuild -version || echo "Xcode not installed: Command Line Tools only (enough for this job)")
@@ -32,14 +32,14 @@ jobs:
   build-app:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build Hey Genda Dev.app (release, ad-hoc signed, sandboxed)
         run: scripts/build-app.sh release
       - name: Smoke check (bundle, signature, entitlements, no production endpoints)
         run: |
           codesign --display --entitlements - "build/Hey Genda Dev.app" | grep -q app-sandbox
           scripts/check-environment.sh "build/Hey Genda Dev.app"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-dev-build
           path: build/HeyGenda-Dev-macOS.zip
@@ -48,10 +48,10 @@ jobs:
     # The committed screenshots are generated locally (scripts/screenshots.sh); here the same script must still run.
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Generate screenshots on the runner
         run: scripts/screenshots.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-screenshots-ci
           path: docs/screenshots/macos
@@ -59,7 +59,7 @@ jobs:
   docs-links:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check relative links in Markdown
         uses: lycheeverse/lychee-action@v2
         with:
@@ -73,7 +73,7 @@ jobs:
   secrets-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # gitleaks CLI (MIT), pinned and checksum-verified. The gitleaks GitHub Action needs a paid license for
