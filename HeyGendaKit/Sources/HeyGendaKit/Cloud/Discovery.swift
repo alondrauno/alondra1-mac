@@ -72,7 +72,7 @@ public enum Discovery {
             guard let o = e.object, let id = o.string("id"), matches(id, "^[a-z0-9-]{1,32}$"), seen.insert(id).inserted,
                   let region = o.string("region"), matches(region, "^[a-z0-9]{2,16}$"),
                   let priority = o.int("priority"), (0...1000).contains(priority),
-                  o.string("service") == "heygenda-api",
+                  o.string("service") == "alondra1-api",
                   let urlText = o.string("url"), let url = endpointURL(urlText, environment: environment) else { return .failure(.badEndpoint) }
             let versions = (o.array("api_versions") ?? []).compactMap(\.string)
             if o.bool("enabled") == true, versions.contains("v1") { usable.append(Endpoint(id: id, url: url, priority: Int(priority))) }

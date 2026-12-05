@@ -83,6 +83,13 @@
       "reason": "dated delivery record quoting a backend error",
       "compatibility": "none",
       "removal": "never (history)"
+    },
+    {
+      "path": "HeyGendaKit/Sources/HeyGendaKit/Store/Store.swift",
+      "match": "alondra1\\.sqlite",
+      "reason": "local database file name of the Apple apps",
+      "compatibility": "data of existing installs",
+      "removal": "a data migration in the app"
     }
   ]
 }

@@ -326,6 +326,19 @@ struct PartitionTests {
         #expect(!FileManager.default.fileExists(atPath: p.directory(bob.name).path))
         #expect(p.select(forUser: "alice").name == "local")
     }
+
+    /// Installs from before the Hey Genda rename keep their data: the store reopens the same file (D-021).
+    @Test func theStoreReopensTheDatabaseOfExistingInstalls() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("a1-store-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let first = try Store(directory: dir)
+        first.postsChanges = false
+        _ = try Workspace(store: first).addTask(title: "Kept across the rename")
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("alondra1.sqlite").path))
+        let again = try Store(directory: dir)
+        again.postsChanges = false
+        #expect(Workspace(store: again).tasks().map(\.title) == ["Kept across the rename"])
+    }
 }
 
 @Suite("API client")

@@ -61,7 +61,7 @@ public final class Store: @unchecked Sendable {
             var values = URLResourceValues()
             values.isExcludedFromBackup = true // no OS cloud backup of task content (SET-PRIV-02)
             try? url.setResourceValues(values)
-            db = try DatabaseQueue(path: directory.appendingPathComponent("heygenda.sqlite").path, configuration: config)
+            db = try DatabaseQueue(path: directory.appendingPathComponent("alondra1.sqlite").path, configuration: config)  // database of existing installs (D-021)
         } else {
             db = try DatabaseQueue(configuration: config)
         }
