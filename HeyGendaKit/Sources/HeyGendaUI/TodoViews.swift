@@ -540,7 +540,7 @@ public struct TaskDetailView: View {
             if let c = task.createdUtc {
                 Text("Created \(c.formatted(date: .abbreviated, time: .omitted))").font(.caption).foregroundStyle(p.muted)
             }
-            if let source = task.sourceNoteId, model.note(source) != nil {
+            if model.notesOn, let source = task.sourceNoteId, model.note(source) != nil {
                 Button("Open note") { model.route = .note(source) }.font(.caption).buttonStyle(.plain).foregroundStyle(p.accent)
             }
             Spacer()

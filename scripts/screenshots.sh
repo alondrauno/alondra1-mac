@@ -9,15 +9,18 @@ cd "$(dirname "$0")/.."
 swift build -c debug --product HeyGendaMac >/dev/null
 BIN="$(swift build -c debug --show-bin-path)/HeyGendaMac"
 OUT=docs/screenshots/macos
-shot() { # theme name module select [settings]
+shot() { # theme name module select [settings] [features, e.g. todo; fixtures show every module by default]
   mkdir -p "$OUT/$1"
-  env HEYGENDA_FIXTURES=1 HEYGENDA_THEME="$1" HEYGENDA_MODULE="$3" HEYGENDA_SELECT="${4:-}" HEYGENDA_SETTINGS="${5:-}" \
+  env HEYGENDA_FIXTURES=1 HEYGENDA_THEME="$1" HEYGENDA_MODULE="$3" HEYGENDA_SELECT="${4:-}" HEYGENDA_SETTINGS="${5:-}" HEYGENDA_FEATURES="${6:-}" \
       HEYGENDA_SIZE=1440x900 HEYGENDA_SCREENSHOT="$PWD/$OUT/$1/$2.png" "$BIN" >/dev/null 2>&1
   [ -s "$OUT/$1/$2.png" ] || { echo "missing $OUT/$1/$2.png" >&2; exit 1; }
   echo "$OUT/$1/$2.png"
 }
 for theme in light dark; do
   shot $theme my-day todo "My Day"
+  # Todo-first desktop: a new installation uses To-do only; Settings > Features turns Mail and Notes on.
+  shot $theme todo-only-my-day todo "My Day" "" todo
+  shot $theme settings-features todo "" features todo
   shot $theme planned todo "Planned"
   shot $theme list-launch todo "Close the books"
   shot $theme task-detail-attachment-tags todo "Send the workshop agenda"

@@ -42,6 +42,12 @@ public actor SyncEngine {
 
     public func setStatusHandler(_ handler: @escaping @Sendable (SyncStatus) -> Void) { onStatus = handler }
 
+    /// False while the Notes module is off on this device (Todo-first desktop spec; always on iOS, where notes are not
+    /// shown): pictures of notes are not downloaded. Note records still arrive with the tasks (one change feed, so nothing
+    /// is skipped or lost); their pictures download once Notes is on again.
+    public private(set) var notesActive = true
+    public func setNotesActive(_ active: Bool) { notesActive = active }
+
     private func set(_ state: SyncState, _ message: String? = nil, synced: Bool = false) {
         status = SyncStatus(state: state, lastSynced: synced ? Date() : status.lastSynced, message: message)
         onStatus?(status)
@@ -501,6 +507,7 @@ public actor SyncEngine {
 
     /// Pictures of notes from other devices (a batch per run; the rest next time). Bytes are checked against the hash.
     private func downloadPictures(_ tenant: String) async throws {
+        guard notesActive else { return }
         let missing = try store.read { try String.fetchAll($0, sql: "SELECT sha256 FROM blobs WHERE purpose = 'note' AND present = 0 LIMIT ?", arguments: [SyncEngine.maxDownloads]) }
         for sha in missing {
             do {

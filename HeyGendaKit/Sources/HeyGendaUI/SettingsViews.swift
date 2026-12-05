@@ -3,11 +3,15 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 public enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
+    case features = "Features"
     case account = "Account & Cloud", syncIssues = "Sync issues", appearance = "Appearance", general = "General"
     case tags = "Tags", notifications = "Notifications", usage = "Plans & usage", privacy = "Privacy & data", about = "About"
     public var id: String { rawValue }
+    /// The pages of this app: Features only where there are optional modules (the Mac).
+    @MainActor public static func pages(_ model: AppModel) -> [SettingsPage] { allCases.filter { $0 != .features || model.optionalModulesSupported } }
     public var symbol: String {
         switch self {
+        case .features: return "square.grid.2x2"
         case .account: return "person.crop.circle"
         case .syncIssues: return "exclamationmark.arrow.triangle.2.circlepath"
         case .appearance: return "paintpalette"
@@ -33,7 +37,7 @@ public struct SettingsView: View {
     public var body: some View {
         if compact {
             List {
-                ForEach(SettingsPage.allCases) { pg in
+                ForEach(SettingsPage.pages(model)) { pg in
                     NavigationLink(value: pg) { Label(pg.rawValue, systemImage: pg.symbol) }
                 }
             }
@@ -41,7 +45,7 @@ public struct SettingsView: View {
             .navigationDestination(for: SettingsPage.self) { SettingsPageView(page: $0).navigationTitle($0.rawValue) }
         } else {
             NavigationSplitView {
-                List(SettingsPage.allCases, selection: $page) { pg in Label(pg.rawValue, systemImage: pg.symbol).tag(pg) }
+                List(SettingsPage.pages(model), selection: $page) { pg in Label(pg.rawValue, systemImage: pg.symbol).tag(pg) }
                     .navigationSplitViewColumnWidth(200)
             } detail: {
                 SettingsPageView(page: page ?? .account).navigationTitle((page ?? .account).rawValue)
@@ -61,6 +65,7 @@ public struct SettingsPageView: View {
 
     @ViewBuilder var content: some View {
         switch page {
+        case .features: FeaturesSettings()
         case .account: AccountSettings()
         case .syncIssues: SyncIssuesView()
         case .appearance: AppearanceSettings()
@@ -70,6 +75,51 @@ public struct SettingsPageView: View {
         case .usage: UsageSettings()
         case .privacy: PrivacySettings()
         case .about: AboutSettings()
+        }
+    }
+}
+
+/// Settings → Features (Todo-first desktop spec SET-01..03, Mac only): To-do is always on; Mail and Notes are switched
+/// for this macOS user at once. Off hides the module and stops its work; nothing is deleted.
+struct FeaturesSettings: View {
+    @Environment(\.palette) var p
+    @Environment(AppModel.self) var model
+
+    var body: some View {
+        Form {
+            Section {
+                Text("Choose which tools are available on this Mac. Your choice stays on this Mac and is not synced.")
+                    .font(.callout).foregroundStyle(p.muted)
+                if model.features.origin == .recovered {
+                    Text("Your earlier choice could not be read, so only To-do is on. Nothing was deleted: turn on the tools you use.")
+                        .font(.callout).foregroundStyle(p.muted)
+                }
+            } header: { Text("Your Hey Genda experience") }
+            Section {
+                LabeledContent {
+                    Text("Always on").foregroundStyle(p.muted)
+                } label: {
+                    described("To-do", "Organize your tasks, lists and daily plans.")
+                }
+                .accessibilityElement(children: .combine)
+                Toggle(isOn: Binding(get: { model.features.mail }, set: { model.setModule(.mail, on: $0) })) {
+                    described("Mail", "Manage your email from Hey Genda. Email is not available on the Mac yet: Mail shows a page that says so.")
+                }
+                .accessibilityIdentifier("FeatureMail")
+                Toggle(isOn: Binding(get: { model.features.notes }, set: { model.setModule(.notes, on: $0) })) {
+                    described("Notes", model.features.notes ? "Create and organize standalone notes."
+                              : "Create and organize standalone notes. Your notes stay on this Mac and in your account while Notes is off; task notes are part of To-do.")
+                }
+                .accessibilityIdentifier("FeatureNotes")
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    func described(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            Text(detail).font(.caption).foregroundStyle(p.muted)
         }
     }
 }
