@@ -1,7 +1,7 @@
-# UI design: Alondra1 Apple clients
+# UI design: Hey Genda Apple clients
 
-No separate visual identity: the Mac takes the Windows design system (alondra1-windows `docs/UI-DESIGN.md`), the
-iPhone takes Android's (`design/Theme.kt`). Tokens live in `Alondra1Kit/Sources/Alondra1UI/Theme.swift`.
+No separate visual identity: the Mac takes the Windows design system (heygenda-windows `docs/UI-DESIGN.md`), the
+iPhone takes Android's (`design/Theme.kt`). Tokens live in `HeyGendaKit/Sources/HeyGendaUI/Theme.swift`.
 
 | Light (Mac) | Dark (Mac) |
 | --- | --- |
@@ -30,13 +30,13 @@ Radii: Mac 8 chips, 10 controls, 12 cards, 16 panels (Windows `RadiusSm/Md/Lg/Xl
 Type: 28 bold screen titles on iPhone, 22 bold pane titles on Mac, 16 medium task titles, 13 metadata. All text uses
 Dynamic Type styles or sizes that scale with the system setting on iPhone.
 
-Brand assets: the Alondra1 bird logo (`docs/images`, app icons generated from the 1024 px logo) and the built-in
+Brand assets: the Hey Genda bird logo (`docs/images`, app icons generated from the 1024 px logo) and the built-in
 "Misty mountains" background from the Windows/Android gallery (original artwork of the project), shown faintly behind
 panels and switchable in Settings → Appearance.
 
 ## Mac (follows Windows)
 
-- **Header (56 pt):** native window controls, logo + "Alondra1" + Dev badge, rounded module tabs (Mail, Calendar,
+- **Header (56 pt):** native window controls, logo + "Hey Genda" + Dev badge, rounded module tabs (Mail, Calendar,
   To-do, Notes, Contacts; 36 pt high, 16 pt radius, selected = `selected` fill and `accent` text; no Chat), module search
   box (14 pt radius), sync dot with label, Plan for me, Settings.
 - **Content:** 10 pt outer inset, 8 pt gaps; panels with 16 pt radius. To-do: lists sidebar · task list · details;

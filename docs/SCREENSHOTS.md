@@ -1,10 +1,10 @@
 # Screenshots (macOS)
 
 Real captures of the running app, not mockups: `scripts/screenshots.sh` starts the app once per screen with
-`ALONDRA1_FIXTURES=1` and the app writes its own window content (SwiftUI/AppKit view tree plus WKWebView snapshots of
+`HEYGENDA_FIXTURES=1` and the app writes its own window content (SwiftUI/AppKit view tree plus WKWebView snapshots of
 the notes editor) as a lossless PNG at the display's backing scale. No screen-recording permission is involved.
 
-- **Data:** synthetic fixtures only (`Alondra1UI/Fixtures.swift`): invented tasks, notes, events and contacts with
+- **Data:** synthetic fixtures only (`HeyGendaUI/Fixtures.swift`): invented tasks, notes, events and contacts with
   `example.com` addresses; no real data, no credentials, no debug overlays or error banners.
 - **Clock and locale:** Monday 2026-11-23 10:00 in Europe/Berlin, Monday-first weeks, 24-hour time, system locale of
   the machine that generated them (English).
@@ -23,4 +23,4 @@ Screens: My Day, Planned, a list, task detail with attachment and tags, notes li
 picture, calendar month, contacts, search, Mail (not available state), Settings → Account & Cloud (sign-in),
 Settings → Tags. Plan for me needs a signed-in DEV account and is not captured.
 
-The landing repository (alondra1-www) is not modified; pick images from the index for landing use.
+The landing repository (heygenda-www) is not modified; pick images from the index for landing use.

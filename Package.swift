@@ -1,16 +1,16 @@
 // swift-tools-version:6.0
-// Alondra1 for Mac (DEV). Built with SwiftPM; scripts/build-app.sh wraps the executable into Alondra1 Dev.app.
+// Hey Genda for Mac (DEV). Built with SwiftPM; scripts/build-app.sh wraps the executable into Hey Genda Dev.app.
 import PackageDescription
 
 let package = Package(
-    name: "Alondra1Mac",
+    name: "HeyGendaMac",
     platforms: [.macOS(.v14)],
-    products: [.executable(name: "Alondra1Mac", targets: ["Alondra1Mac"])],
-    dependencies: [.package(path: "Alondra1Kit")],
+    products: [.executable(name: "HeyGendaMac", targets: ["HeyGendaMac"])],
+    dependencies: [.package(path: "HeyGendaKit")],
     targets: [
         .executableTarget(
-            name: "Alondra1Mac",
-            dependencies: [.product(name: "Alondra1Kit", package: "Alondra1Kit"), .product(name: "Alondra1UI", package: "Alondra1Kit")],
+            name: "HeyGendaMac",
+            dependencies: [.product(name: "HeyGendaKit", package: "HeyGendaKit"), .product(name: "HeyGendaUI", package: "HeyGendaKit")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
     ]

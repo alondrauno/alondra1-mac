@@ -1,9 +1,9 @@
 # Testing
 
-## Unit tests (Alondra1Kit)
+## Unit tests (HeyGendaKit)
 
 ```sh
-cd Alondra1Kit && swift test
+cd HeyGendaKit && swift test
 ```
 
 Swift Testing (works with the Command Line Tools; XCTest is not needed). Suites: contract (golden todo-v1 fixture,
@@ -23,11 +23,11 @@ skipped when its environment is not set).
 devserver and checks convergence, conflicts, completion history, deletes and logout.
 
 ```sh
-# in alondra1-backend (read-only use; build output outside the repository)
+# in heygenda-backend (read-only use; build output outside the repository)
 go build -o /tmp/devserver ./cmd/devserver
 /tmp/devserver -addr 127.0.0.1:18080 -dir /tmp/a1dev -grant-paid -db-port 55433
-# in Alondra1Kit
-ALONDRA1_DEVSERVER_URL=http://127.0.0.1:18080 ALONDRA1_DEVSERVER_DIR=/tmp/a1dev swift test --filter DevServer
+# in HeyGendaKit
+HEYGENDA_DEVSERVER_URL=http://127.0.0.1:18080 HEYGENDA_DEVSERVER_DIR=/tmp/a1dev swift test --filter DevServer
 ```
 
 The devserver currently needs its planning ceilings set in code (see DELIVERY-NOTES, backend requests). Last run
@@ -37,7 +37,7 @@ The devserver currently needs its planning ceilings set in code (see DELIVERY-NO
 
 ```sh
 scripts/build-app.sh release          # build, sandbox entitlements, ad-hoc sign, verify, zip
-scripts/check-environment.sh "build/Alondra1 Dev.app"   # DEV only: no production endpoints
+scripts/check-environment.sh "build/Hey Genda Dev.app"   # DEV only: no production endpoints
 scripts/screenshots.sh                # runs the app on fixtures for every screen and theme
 ```
 

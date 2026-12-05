@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/images/alondra1-logo-512.png" alt="Alondra1 logo" width="128"></p>
+<p align="center"><img src="docs/images/heygenda-logo-512.png" alt="Hey Genda logo" width="128"></p>
 
-# Alondra1 for Mac (DEV)
+# Hey Genda for Mac (DEV)
 
-[![ci](https://github.com/alondrauno/alondra1-mac/actions/workflows/ci.yml/badge.svg)](https://github.com/alondrauno/alondra1-mac/actions/workflows/ci.yml)
+[![ci](https://github.com/alondrauno/heygenda-macos/actions/workflows/ci.yml/badge.svg)](https://github.com/alondrauno/heygenda-macos/actions/workflows/ci.yml)
 
-Native macOS client of Alondra1 with the layout of the Windows app: To-do, Notes (the shared rich editor), Calendar,
+Native macOS client of Hey Genda with the layout of the Windows app: To-do, Notes (the shared rich editor), Calendar,
 Contacts, Search, Tags, Settings and Plan for me, local first with optional Cloud Sync. **Development and test version
 only**: no production deployment, no App Store.
 
@@ -23,9 +23,9 @@ are not available on Apple yet (owner decision required).
 ## Quick start
 
 ```sh
-swift build && swift run Alondra1Mac               # or: scripts/build-app.sh && open "build/Alondra1 Dev.app"
-ALONDRA1_FIXTURES=1 swift run Alondra1Mac          # try it on synthetic data
-cd Alondra1Kit && swift test                       # unit tests
+swift build && swift run HeyGendaMac               # or: scripts/build-app.sh && open "build/Hey Genda Dev.app"
+HEYGENDA_FIXTURES=1 swift run HeyGendaMac          # try it on synthetic data
+cd HeyGendaKit && swift test                       # unit tests
 ```
 
 Requirements: macOS 14+, Swift 6 toolchain (Command Line Tools are enough). Details: [docs/DEV-SETUP.md](docs/DEV-SETUP.md).
@@ -38,14 +38,14 @@ Requirements: macOS 14+, Swift 6 toolchain (Command Line Tools are enough). Deta
 
 ## Shared code
 
-`Alondra1Kit/` (core and shared SwiftUI) is the canonical copy and is mirrored unchanged into
-[alondra1-iphone](https://github.com/alondrauno/alondra1-iphone) (`scripts/sync-kit.sh`).
+`HeyGendaKit/` (core and shared SwiftUI) is the canonical copy and is mirrored unchanged into
+[heygenda-ios](https://github.com/alondrauno/heygenda-ios) (`scripts/sync-kit.sh`).
 
 ## Related repositories
 
-[alondra1-iphone](https://github.com/alondrauno/alondra1-iphone) · [alondra1-windows](https://github.com/alondrauno/alondra1-windows) (reference client) ·
-[alondra1-android](https://github.com/alondrauno/alondra1-android) · [alondra1-backend](https://github.com/alondrauno/alondra1-backend) (API and contract) ·
-[alondra1-www](https://github.com/alondrauno/alondra1-www)
+[heygenda-ios](https://github.com/alondrauno/heygenda-ios) · [heygenda-windows](https://github.com/alondrauno/heygenda-windows) (reference client) ·
+[heygenda-android](https://github.com/alondrauno/heygenda-android) · [heygenda-backend](https://github.com/alondrauno/heygenda-backend) (API and contract) ·
+[heygenda-www](https://github.com/alondrauno/heygenda-www)
 
 ## License
 

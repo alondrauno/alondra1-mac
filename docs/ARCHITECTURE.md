@@ -1,30 +1,30 @@
-# Architecture: Alondra1 Apple clients
+# Architecture: Hey Genda Apple clients
 
-The Mac app (this repository) and the iPhone app ([alondra1-iphone](https://github.com/alondrauno/alondra1-iphone)) share
-one Swift package, `Alondra1Kit`. Only the thin platform shells differ.
+The Mac app (this repository) and the iPhone app ([heygenda-ios](https://github.com/alondrauno/heygenda-ios)) share
+one Swift package, `HeyGendaKit`. Only the thin platform shells differ.
 
 ```
-alondra1-mac/                        alondra1-iphone/
-├─ Alondra1Kit/  (canonical)  ──►    ├─ Alondra1Kit/  (mirror, identical; CI compares the content hash)
-├─ Sources/Alondra1Mac/  AppKit shell├─ App/  UIKit shell (PhoneRoot, BGTask, notifications)
+heygenda-macos/                        heygenda-ios/
+├─ HeyGendaKit/  (canonical)  ──►    ├─ HeyGendaKit/  (mirror, identical; CI compares the content hash)
+├─ Sources/HeyGendaMac/  AppKit shell├─ App/  UIKit shell (PhoneRoot, BGTask, notifications)
 ├─ App/ Info.plist, entitlements     ├─ UITests/  XCUITest (functional + screenshots)
 └─ scripts/ build-app, screenshots   └─ project.yml (XcodeGen), scripts/
 ```
 
 Mirroring keeps each repository self-contained and buildable offline. `scripts/sync-kit.sh` (here) copies the package;
-`scripts/kit-hash.sh` gives the same content hash in both repositories, and alondra1-iphone CI fails when they differ.
+`scripts/kit-hash.sh` gives the same content hash in both repositories, and heygenda-ios CI fails when they differ.
 
 ## Layers
 
 | Layer | Where | What |
 | --- | --- | --- |
-| Model | `Alondra1Kit/Model` | `TodoTask`, `TaskList`, `ListGroup`, `Note`, `NoteFolder`, `CalendarEvent`, `Tag`, `TagLink`: typed views over the **contract JSON** (todo-v1, notes-v1, calendar-v1, tags-v1, tag-links-v1). Setters edit the JSON in place, so fields written by other clients survive (the golden fixture round-trips unchanged). `Wire` strips device-local state (reminder delivery, group collapse) for the cloud and restores it on the way in. |
-| Rules | `Alondra1Kit/Rules` | Ports of the normative Windows/Android rules: recurrence with series anchor, completion, smart views and sort, overdue, events (UTC + zone vs. dates, DST), tags (NFC case fold, derived link ids), note merge (LCS), meeting-note template, attachment three-way merge. Pure functions. |
-| Store | `Alondra1Kit/Store` | SQLite through GRDB 7: `records(kind, id, json, version, remote_json, deleted_utc)`, `outbox`, `completions`, `sync_issues`, `kv`, `blobs` (content-addressed files), FTS5 `search`. Every user action in `Workspace` is one transaction; once Cloud Sync is set up the outbox row is written in the same transaction. Deletes are tombstones. Migrations through `DatabaseMigrator`. |
+| Model | `HeyGendaKit/Model` | `TodoTask`, `TaskList`, `ListGroup`, `Note`, `NoteFolder`, `CalendarEvent`, `Tag`, `TagLink`: typed views over the **contract JSON** (todo-v1, notes-v1, calendar-v1, tags-v1, tag-links-v1). Setters edit the JSON in place, so fields written by other clients survive (the golden fixture round-trips unchanged). `Wire` strips device-local state (reminder delivery, group collapse) for the cloud and restores it on the way in. |
+| Rules | `HeyGendaKit/Rules` | Ports of the normative Windows/Android rules: recurrence with series anchor, completion, smart views and sort, overdue, events (UTC + zone vs. dates, DST), tags (NFC case fold, derived link ids), note merge (LCS), meeting-note template, attachment three-way merge. Pure functions. |
+| Store | `HeyGendaKit/Store` | SQLite through GRDB 7: `records(kind, id, json, version, remote_json, deleted_utc)`, `outbox`, `completions`, `sync_issues`, `kv`, `blobs` (content-addressed files), FTS5 `search`. Every user action in `Workspace` is one transaction; once Cloud Sync is set up the outbox row is written in the same transaction. Deletes are tombstones. Migrations through `DatabaseMigrator`. |
 | Isolation | `Store/Partitions.swift` | One database directory per partition. An unbound local partition joins the first account that signs in; a different account gets a new, empty partition. Sign-out keeps the partition bound to its account or removes it. |
-| Cloud | `Alondra1Kit/Cloud` | `APIClient` (URLSession, bearer tokens, refresh rotation, failover across discovered endpoints only on transport errors and 502/503/504), `Discovery` (Ed25519 with CryptoKit; all rules of infra `discovery/README.md`), `SyncEngine` (actor; ADR 0005), `Planner` ("Plan for me"). |
-| UI | `Alondra1Kit/Sources/Alondra1UI` | SwiftUI shared by both apps: `AppModel` (`@Observable`, snapshots reloaded after each committed write), theme tokens, To-do, Notes (WKWebView host for the shared editor), Calendar, Tags, Search, Settings, Contacts, Fixtures. |
-| Shell | Mac `Sources/Alondra1Mac`, iPhone `App/` | Windows-style header, module tabs and split panels on the Mac; Android-style tabs on the iPhone. Menus, shortcuts, deep links, notification routing, background refresh. |
+| Cloud | `HeyGendaKit/Cloud` | `APIClient` (URLSession, bearer tokens, refresh rotation, failover across discovered endpoints only on transport errors and 502/503/504), `Discovery` (Ed25519 with CryptoKit; all rules of infra `discovery/README.md`), `SyncEngine` (actor; ADR 0005), `Planner` ("Plan for me"). |
+| UI | `HeyGendaKit/Sources/HeyGendaUI` | SwiftUI shared by both apps: `AppModel` (`@Observable`, snapshots reloaded after each committed write), theme tokens, To-do, Notes (WKWebView host for the shared editor), Calendar, Tags, Search, Settings, Contacts, Fixtures. |
+| Shell | Mac `Sources/HeyGendaMac`, iPhone `App/` | Windows-style header, module tabs and split panels on the Mac; Android-style tabs on the iPhone. Menus, shortcuts, deep links, notification routing, background refresh. |
 
 ## Sync (ADR 0005, same behaviour as Android `SyncEngine`)
 
@@ -45,8 +45,8 @@ Mirroring keeps each repository self-contained and buildable offline. `scripts/s
 
 ## Notes editor
 
-The editor is the shared Tiptap bundle from alondra1-backend `contract/notes-editor` (manifest checked into
-`Alondra1UI/Resources/notes-editor`, byte-identical to Android's copy). `EditorController` implements the documented
+The editor is the shared Tiptap bundle from heygenda-backend `contract/notes-editor` (manifest checked into
+`HeyGendaUI/Resources/notes-editor`, byte-identical to Android's copy). `EditorController` implements the documented
 host bridge (`ready`, `change`, `storeImage`, `pickImage`, `openLink`, `checklistToTask`, `flush`, `insertAsset`, …).
 The page is served through the private scheme `alondra-editor://`; pictures through `alondra-asset://` from local
 files. WebKit cannot serve `https://assets.alondra1.invalid` from an app, so the host maps that origin to its private

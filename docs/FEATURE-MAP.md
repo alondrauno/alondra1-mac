@@ -1,30 +1,30 @@
-# Feature map and parity matrix: Alondra1 for Mac and iPhone
+# Feature map and parity matrix: Hey Genda for Mac and iPhone
 
-One table for both Apple clients, because they share `Alondra1Kit` (core and SwiftUI). The Mac follows the
+One table for both Apple clients, because they share `HeyGendaKit` (core and SwiftUI). The Mac follows the
 **Windows** app, the iPhone follows the **Android** app. IDs match the Windows and Android maps (`TODO-…`, `NOTE-…`).
-The same file is kept in alondra1-iphone.
+The same file is kept in heygenda-ios.
 
 **Status:** **Done**: implemented and covered by the named tests. **Partial**: works with the stated limit.
 **Gap**: not implemented. **Blocked**: needs something outside these repositories (see
 [DELIVERY-NOTES.md](DELIVERY-NOTES.md#blockers-and-owner-decisions)). Nothing is marked Done without a test or a
 recorded manual check.
 
-**Tests:** `K` = Alondra1Kit unit tests (Swift Testing, `swift test`), `E2E` = two-device test against the real
+**Tests:** `K` = HeyGendaKit unit tests (Swift Testing, `swift test`), `E2E` = two-device test against the real
 backend devserver (`DevServerIntegrationTests`), `UI-i` = iPhone XCUITest (CI), `S` = shown in the committed
-screenshots (Mac: generated locally; iPhone: generated in CI). Code paths are relative to `Alondra1Kit/Sources/`.
+screenshots (Mac: generated locally; iPhone: generated in CI). Code paths are relative to `HeyGendaKit/Sources/`.
 
 ## Shell and navigation
 
 | ID | Feature | Reference | Apple implementation | Tests | Mac | iPhone |
 | --- | --- | --- | --- | --- | --- | --- |
 | SHELL-NAV-01 | iPhone: My Day, Planned, Lists, Notes tabs; calendar is Planned's Calendar view | Android `AppNavigation.kt` | iPhone `App/PhoneRoot.swift` | UI-i `testFourTabsAndModuleSwitcher`, S | n/a | Done |
-| SHELL-NAV-02 | Mac: header with rounded module tabs (Mail, Calendar, To-do, Notes, Contacts), sidebar · content · details panels, resizable | Windows `MainWindow.xaml`, UI-DESIGN | Mac `Sources/Alondra1Mac/MacShell.swift` (HSplitView) | S | Done | n/a |
-| SHELL-NAV-03 | Deep links `alondra1://task|note|event/{id}` | Android | `App.swift` / `Alondra1App.swift` (`AppDelegate.open`) | manual | Done | Done |
+| SHELL-NAV-02 | Mac: header with rounded module tabs (Mail, Calendar, To-do, Notes, Contacts), sidebar · content · details panels, resizable | Windows `MainWindow.xaml`, UI-DESIGN | Mac `Sources/HeyGendaMac/MacShell.swift` (HSplitView) | S | Done | n/a |
+| SHELL-NAV-03 | Deep links `alondra1://task|note|event/{id}` | Android | `App.swift` / `HeyGendaApp.swift` (`AppDelegate.open`) | manual | Done | Done |
 | SHELL-MOD-01 | iPhone module switcher for Mail, Calendar, Contacts (accessible menu) | spec | `PhoneRoot.toolbar` | UI-i | n/a | Done |
 | SHELL-KEY-01 | Menu bar commands and shortcuts (⌘N task, ⇧⌘N note, ⌘1–5 modules, ⌘E search, ⌘R sync, ⌘↩ complete, Delete) | Windows shortcuts | `AppCommands` | manual | Done | n/a |
 | SHELL-DND-01 | Drag a task onto a list in the sidebar | Windows | `TodoModule.listRow` (`dropDestination`) | manual | Done | n/a |
 | SHELL-CTX-01 | Context menus on tasks, lists, notes, events | Windows | `TaskMenu`, `ListContextMenu`, `NoteMenu` | manual | Done | Done (long-press) |
-| SHELL-ONB-01 | First run: welcome, start with examples or empty | Android `WelcomeScreen` | `Alondra1UI/Fixtures.swift` (`WelcomeView`) | manual | Done | Done |
+| SHELL-ONB-01 | First run: welcome, start with examples or empty | Android `WelcomeScreen` | `HeyGendaUI/Fixtures.swift` (`WelcomeView`) | manual | Done | Done |
 | SHELL-SRCH-01 | One search across tasks, notes (full text), events, #tags; module-scoped on Mac | Android `SearchRepository`, Windows | `Workspace.search` (SQLite FTS5), `SearchView` | K, UI-i `testSearchFindsTasksAndNotes`, S | Done | Done |
 | SHELL-UNDO-01 | Undo for complete, delete, trash | Android | `AppModel.offerUndo`, `UndoBar` | UI-i `testQuickAddCompleteAndUndo` | Done | Done |
 | SHELL-WIN-01 | Native window controls, multiple monitors, resizable panels | Windows | AppKit window, `WindowConfigurator` | manual | Done | n/a |

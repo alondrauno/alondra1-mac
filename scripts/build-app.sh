@@ -1,18 +1,18 @@
 #!/bin/sh
-# Builds "Alondra1 Dev.app" (DEV only) from the SwiftPM executable: Info.plist, icon, resources, sandbox
+# Builds "Hey Genda Dev.app" (DEV only) from the SwiftPM executable: Info.plist, icon, resources, sandbox
 # entitlements and an ad-hoc signature (no Developer ID is used or needed for local and CI DEV builds).
-# Usage: scripts/build-app.sh [debug|release]   Output: build/Alondra1 Dev.app and build/Alondra1-Dev-macOS.zip
+# Usage: scripts/build-app.sh [debug|release]   Output: build/Hey Genda Dev.app and build/HeyGenda-Dev-macOS.zip
 set -eu
 cd "$(dirname "$0")/.."
 CONFIG="${1:-release}"
-swift build -c "$CONFIG" --product Alondra1Mac
+swift build -c "$CONFIG" --product HeyGendaMac
 BIN="$(swift build -c "$CONFIG" --show-bin-path)"
-APP="build/Alondra1 Dev.app"
+APP="build/Hey Genda Dev.app"
 # SCREENSHOTS=1: an unsandboxed copy used only by scripts/screenshots.sh to write PNGs into the repository.
-ENTITLEMENTS="App/Alondra1.entitlements"
-if [ "${SCREENSHOTS:-0}" = 1 ]; then APP="build/Alondra1 Dev Screenshots.app"; ENTITLEMENTS=""; fi
+ENTITLEMENTS="App/HeyGenda.entitlements"
+if [ "${SCREENSHOTS:-0}" = 1 ]; then APP="build/Hey Genda Dev Screenshots.app"; ENTITLEMENTS=""; fi
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN/Alondra1Mac" "$APP/Contents/MacOS/"
+cp "$BIN/HeyGendaMac" "$APP/Contents/MacOS/"
 # SwiftPM resource bundles (notes editor, brand images, GRDB privacy manifest)
 for b in "$BIN"/*.bundle; do [ -e "$b" ] && cp -R "$b" "$APP/Contents/Resources/"; done
 COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
@@ -26,6 +26,6 @@ else
 fi
 codesign --verify --deep --strict "$APP"
 if [ "${SCREENSHOTS:-0}" != 1 ]; then
-  (cd build && rm -f Alondra1-Dev-macOS.zip && ditto -c -k --keepParent "Alondra1 Dev.app" Alondra1-Dev-macOS.zip)
+  (cd build && rm -f HeyGenda-Dev-macOS.zip && ditto -c -k --keepParent "Hey Genda Dev.app" HeyGenda-Dev-macOS.zip)
 fi
 echo "Built $APP ($COMMIT)"

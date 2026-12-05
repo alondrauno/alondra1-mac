@@ -1,8 +1,8 @@
 #!/bin/sh
-# Copies the canonical Alondra1Kit (this repository) into a sibling alondra1-iphone clone, unchanged.
-# Usage: scripts/sync-kit.sh [../alondra1-iphone]   Then commit the mirror in alondra1-iphone.
+# Copies the canonical HeyGendaKit (this repository) into a sibling heygenda-ios clone, unchanged.
+# Usage: scripts/sync-kit.sh [../heygenda-ios]   Then commit the mirror in heygenda-ios.
 set -eu
 cd "$(dirname "$0")/.."
-DEST="${1:-../alondra1-iphone}/Alondra1Kit"
-rsync -a --delete --exclude .build --exclude .swiftpm --exclude Package.resolved Alondra1Kit/ "$DEST/"
-echo "Mirrored Alondra1Kit to $DEST ($(scripts/kit-hash.sh))"
+DEST="${1:-../heygenda-ios}/HeyGendaKit"
+rsync -a --delete --exclude .build --exclude .swiftpm --exclude Package.resolved HeyGendaKit/ "$DEST/"
+echo "Mirrored HeyGendaKit to $DEST ($(scripts/kit-hash.sh))"
