@@ -90,6 +90,13 @@
       "reason": "local database file name of the Apple apps",
       "compatibility": "data of existing installs",
       "removal": "a data migration in the app"
+    },
+    {
+      "path": "HeyGendaKit/Tests/HeyGendaKitTests/SyncTests.swift",
+      "match": "alondra1\\.sqlite",
+      "reason": "test that existing installs keep their database file",
+      "compatibility": "data of existing installs",
+      "removal": "with the Store.swift entry"
     }
   ]
 }

@@ -23,7 +23,9 @@ jobs:
           swift --version && (xcodebuild -version || echo "Xcode not installed: Command Line Tools only (enough for this job)")
       - name: HeyGendaKit tests (Swift Testing)
         working-directory: HeyGendaKit
-        run: swift test 2>&1 | tee kit-tests.log
+        run: |
+          set -o pipefail  # without it the step reports tee's status and a failing test passes
+          swift test 2>&1 | tee kit-tests.log
       - name: Test summary
         if: always()
         working-directory: HeyGendaKit
